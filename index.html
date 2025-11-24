@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Evolutionary Rock Paper Scissors</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="game-wrapper">
+    <header class="game-header">
+      <h1>Evolutionary Rock–Paper–Scissors</h1>
+      <p>The AI learns your patterns over time using an evolutionary algorithm.</p>
+    </header>
+
+    <section class="top-bar">
+      <div class="profile-panel">
+        <label for="playerSelect">Player Profile</label>
+        <select id="playerSelect">
+          <option value="p1">Player 1</option>
+          <option value="p2">Player 2</option>
+          <option value="p3">Player 3</option>
+        </select>
+        <button id="resetBtn">Reset Learning</button>
+      </div>
+
+      <div class="score-panel">
+        <div class="score-card">
+          <span>Player Wins</span>
+          <strong id="playerScore">0</strong>
+        </div>
+        <div class="score-card">
+          <span>AI Wins</span>
+          <strong id="aiScore">0</strong>
+        </div>
+        <div class="score-card">
+          <span>Ties</span>
+          <strong id="tieScore">0</strong>
+        </div>
+        <div class="score-card">
+          <span>AI Generation</span>
+          <strong id="generationLabel">1</strong>
+        </div>
+      </div>
+    </section>
+
+    <section class="arena">
+      <div class="fighter">
+        <h2>You</h2>
+        <div class="choice-display">
+          <img id="playerChoiceImg" src="" alt="Player choice" class="choice-img hidden" />
+          <div id="playerChoiceFallback" class="choice-fallback">?</div>
+        </div>
+        <div id="playerChoiceText" class="choice-text">Make your move!</div>
+      </div>
+
+      <div class="vs-label">VS</div>
+
+      <div class="fighter">
+        <h2>AI</h2>
+        <div class="choice-display">
+          <img id="aiChoiceImg" src="" alt="AI choice" class="choice-img hidden" />
+          <div id="aiChoiceFallback" class="choice-fallback">?</div>
+        </div>
+        <div id="aiChoiceText" class="choice-text">Waiting...</div>
+      </div>
+    </section>
+
+    <section class="controls">
+      <h2>Choose your move</h2>
+      <div class="choice-buttons">
+        <button class="move-btn" data-move="rock">
+          <img src="images/rock.png" alt="Rock" />
+          <span>Rock</span>
+        </button>
+        <button class="move-btn" data-move="paper">
+          <img src="images/paper.png" alt="Paper" />
+          <span>Paper</span>
+        </button>
+        <button class="move-btn" data-move="scissors">
+          <img src="images/scissors.png" alt="Scissors" />
+          <span>Scissors</span>
+        </button>
+      </div>
+
+      <div id="roundResult" class="round-result">First to move sets the tone…</div>
+    </section>
+
+    <section class="history">
+      <h3>Recent Rounds</h3>
+      <ul id="historyList" class="history-list"></ul>
+    </section>
+
+    <footer class="game-footer">
+      <p>Tip: Try patterns (like alternating or cycling) and see if the AI starts catching on.</p>
+    </footer>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
