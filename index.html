@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <title>Evolutionary Rock Paper Scissors</title>
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="style.css" />
 </head>
 <body>
   <div class="game-wrapper">
@@ -44,7 +44,7 @@
     </section>
 
     <section class="arena">
-      <div class="fighter">
+      <div class="fighter" id="playerFighter">
         <h2>You</h2>
         <div class="choice-display">
           <img id="playerChoiceImg" src="" alt="Player choice" class="choice-img hidden" />
@@ -55,8 +55,8 @@
 
       <div class="vs-label">VS</div>
 
-      <div class="fighter">
-        <h2>AI</h2>
+      <div class="fighter" id="aiFighter">
+        <h2>AI<con/h2>
         <div class="choice-display">
           <img id="aiChoiceImg" src="" alt="AI choice" class="choice-img hidden" />
           <div id="aiChoiceFallback" class="choice-fallback">?</div>
@@ -69,15 +69,15 @@
       <h2>Choose your move</h2>
       <div class="choice-buttons">
         <button class="move-btn" data-move="rock">
-          <img src="images/rock.png" alt="Rock" />
+          <img src="rock.png" alt="Rock" />
           <span>Rock</span>
         </button>
         <button class="move-btn" data-move="paper">
-          <img src="images/paper.png" alt="Paper" />
+          <img src="paper.png" alt="Paper" />
           <span>Paper</span>
         </button>
         <button class="move-btn" data-move="scissors">
-          <img src="images/scissors.png" alt="Scissors" />
+          <img src="scissors.png" alt="Scissors" />
           <span>Scissors</span>
         </button>
       </div>

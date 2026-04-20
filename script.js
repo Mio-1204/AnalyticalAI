@@ -1,16 +1,17 @@
 // ===============================
 // CONFIG & CONSTANTS
 // ===============================
-const POP_SIZE = 40;
-const SURVIVAL_RATE = 0.3;
-const MUTATION_RATE = 0.2;
-const MUTATION_STRENGTH = 0.25;
+const POP_SIZE = 100;        // Was 40. More brains = better solutions.
+const SURVIVAL_RATE = 0.1;   // Was 0.3. Only the top 10% survive (Ruthless).
+const MUTATION_RATE = 0.1;   // Was 0.2. Less chaos, more stability.
+const MUTATION_STRENGTH = 0.3; // Was 0.25. Fine-tuning, not wild swinging.
+
 
 const MOVES = ["rock", "paper", "scissors"];
 const IMAGES = {
-  rock: "images/rock.png",
-  paper: "images/paper.png",
-  scissors: "images/scissors.png"
+  rock: "rock.png",
+  paper: "paper.png",
+  scissors: "scissors.png"
 };
 
 const beats = {
@@ -42,6 +43,10 @@ const historyListEl = document.getElementById("historyList");
 
 const moveButtons = document.querySelectorAll(".move-btn");
 
+// fighter boxes (for confetti)
+const playerFighterEl = document.getElementById("playerFighter");
+const aiFighterEl = document.getElementById("aiFighter");
+
 // ===============================
 // PLAYER PROFILES & LOCAL STORAGE
 // ===============================
@@ -53,7 +58,7 @@ function makeEmptyProfile() {
     history: [], // only player moves, in order
     rounds: [],  // { player, ai, result }
     population: [],
-    generation: 1,
+    generation: 0,
     score: { player: 0, ai: 0, tie: 0 }
   };
 }
@@ -221,13 +226,17 @@ function evaluateGenomeOnHistory(genome, history) {
   for (let i = 1; i < history.length; i++) {
     const playerMove = history[i];
     const dist = getDistForLastMove(genome, lastMove);
-    const aiMove = argmaxChoice(dist); // deterministic for evaluation
+    const aiMove = argmaxChoice(dist); 
     const outcome = getOutcome(playerMove, aiMove);
+    
+    // THIS IS WHERE WE PUNISH TIES
+    // This only affects the "Fitness Score" (learning), NOT the UI.
     if (outcome === "ai") fitness += 1;
     else if (outcome === "player") fitness -= 1;
+    else fitness -= 0.5; // Punish ties so AI hates them
+    
     lastMove = playerMove;
   }
-
   genome.fitness = fitness;
 }
 
@@ -273,29 +282,56 @@ function evolvePopulation(profile) {
   }
 
   profile.population = newPop;
-  profile.generation += 1;
+  //profile.generation += 1;
+  
+// DEBUG: Visualizing the Brain for the Video
+  const best = profile.population[0];
+  console.clear();
+  console.log("%c GENERATION " + profile.generation, "color: cyan; font-size: 16px; font-weight: bold;");
+  
+  // Helper to format the log cleanly
+  const format = (dist) => {
+      const r = dist.rock; 
+      const p = dist.paper; 
+      const s = dist.scissors;
+      const max = Math.max(r, p, s);
+      
+      // We show the probability + a checkmark if it's the choice
+      return {
+          "AI will Rock": (r * 100).toFixed(1) + "%" + (r === max ? " ✅" : ""),
+          "AI will Paper": (p * 100).toFixed(1) + "%" + (p === max ? " ✅" : ""),
+          "AI will Scissors": (s * 100).toFixed(1) + "%" + (s === max ? " ✅" : "")
+      };
+  };
+
+  console.table({
+    "PREVIOUS move = ROCK": format(best.afterRock),
+    "PREVIOUS move = PAPER": format(best.afterPaper),
+    "PREVIOUS move = SCISSORS": format(best.afterScissors)
+  });
 }
 
-/**
- * Get AI move for the current round.
- * Uses best genome, conditioned on the player's last move.
- */
+const EVOLUTIONS_PER_TURN = 5; // AI thinks 5x faster
+
 function getAiMove(profile) {
   const history = profile.history;
 
-  // If no history, just random
   if (history.length === 0) {
     return MOVES[Math.floor(Math.random() * MOVES.length)];
   }
 
-  // Evolve based on accumulated history
-  evolvePopulation(profile);
-  const bestGenome = profile.population[0];
+  // DEEP THINK LOOP
+  // We run the evolution 5 times to adapt fast.
+  // We do NOT increment the generation counter here anymore.
+  for (let i = 0; i < EVOLUTIONS_PER_TURN; i++) {
+     evolvePopulation(profile);
+  }
 
+  const bestGenome = profile.population[0];
   const lastMove = history[history.length - 1];
   const dist = getDistForLastMove(bestGenome, lastMove);
 
-  return weightedRandomChoice(dist);
+  return argmaxChoice(dist);
 }
 
 // ===============================
@@ -307,23 +343,31 @@ function getOutcome(player, ai) {
   return "ai";
 }
 
+const MAX_HISTORY = 10; // AI only remembers the last 10 moves
+
 function onPlayerMove(move) {
   const profile = getCurrentProfile();
 
-  // AI decides based only on previous history
+  // 1. Manually increment generation ONCE per turn (Visual Fix)
+  profile.generation += 1;
+
+  // 2. AI decides (Inside here it will loop 5 times, but won't touch the counter)
   const aiMove = getAiMove(profile);
 
-  // Compute outcome
+  // 3. Compute outcome
   const outcome = getOutcome(move, aiMove);
   if (outcome === "player") profile.score.player += 1;
   else if (outcome === "ai") profile.score.ai += 1;
   else profile.score.tie += 1;
 
-  // Record round for history display
+  // 4. Record round
   profile.rounds.push({ player: move, ai: aiMove, result: outcome });
-
-  // Then add to history so next round can learn from it
   profile.history.push(move);
+
+  // THE FIX: SLIDING WINDOW (Forget old patterns)
+  if (profile.history.length > MAX_HISTORY) {
+      profile.history.shift(); 
+  }
 
   saveProfiles();
   updateBoardDisplay(move, aiMove, outcome);
@@ -332,10 +376,22 @@ function onPlayerMove(move) {
 
 function updateBoardDisplay(playerMove, aiMove, outcome) {
   // Update images/text for player
-  setChoiceDisplay(playerChoiceImgEl, playerChoiceFallbackEl, playerChoiceTextEl, playerMove, "You chose");
+  setChoiceDisplay(
+    playerChoiceImgEl,
+    playerChoiceFallbackEl,
+    playerChoiceTextEl,
+    playerMove,
+    "You chose"
+  );
 
   // Update images/text for AI
-  setChoiceDisplay(aiChoiceImgEl, aiChoiceFallbackEl, aiChoiceTextEl, aiMove, "AI chose");
+  setChoiceDisplay(
+    aiChoiceImgEl,
+    aiChoiceFallbackEl,
+    aiChoiceTextEl,
+    aiMove,
+    "AI chose"
+  );
 
   // Result text
   if (outcome === "player") {
@@ -345,6 +401,9 @@ function updateBoardDisplay(playerMove, aiMove, outcome) {
   } else {
     roundResultEl.textContent = "It's a tie!";
   }
+
+  // small confetti on winner side
+  triggerConfetti(outcome);
 }
 
 function setChoiceDisplay(imgEl, fallbackEl, textEl, move, prefixText) {
@@ -358,6 +417,43 @@ function setChoiceDisplay(imgEl, fallbackEl, textEl, move, prefixText) {
     fallbackEl.textContent = move ? move.charAt(0).toUpperCase() : "?";
   }
   textEl.textContent = move ? `${prefixText} ${move.toUpperCase()}` : "";
+}
+
+// ===============================
+// CONFETTI HELPERS
+// ===============================
+function clearConfetti() {
+  const existing = document.querySelectorAll(".confetti-container");
+  existing.forEach((c) => c.remove());
+}
+
+function triggerConfetti(winner) {
+  clearConfetti();
+
+  let host = null;
+  if (winner === "player") host = playerFighterEl;
+  else if (winner === "ai") host = aiFighterEl;
+
+  if (!host) return;
+
+  const container = document.createElement("div");
+  container.className = "confetti-container";
+
+  const pieceCount = 25;
+  for (let i = 0; i < pieceCount; i++) {
+    const piece = document.createElement("span");
+    piece.className = "confetti-piece";
+    piece.style.left = Math.random() * 100 + "%";
+    piece.style.animationDelay = (Math.random() * 0.4).toFixed(2) + "s";
+    container.appendChild(piece);
+  }
+
+  host.appendChild(container);
+
+  // clean up after animation
+  setTimeout(() => {
+    container.remove();
+  }, 1200);
 }
 
 // ===============================
@@ -400,7 +496,8 @@ moveButtons.forEach((btn) => {
 playerSelectEl.addEventListener("change", () => {
   currentProfileKey = playerSelectEl.value;
   updateUI();
-  roundResultEl.textContent = "Switched player profile. Let's see how this AI behaves for you.";
+  roundResultEl.textContent =
+    "Switched player profile. Let's see how this AI behaves for you.";
 });
 
 resetBtn.addEventListener("click", () => {

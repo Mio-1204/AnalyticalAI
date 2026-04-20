@@ -6,7 +6,7 @@
 
 body {
   font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  background: radial-gradient(circle at top, #222 0, #050509 55%, #000 100%);
+  background: #091c38;
   color: #f5f5f5;
   min-height: 100vh;
   display: flex;
@@ -44,7 +44,7 @@ body {
 }
 
 .profile-panel {
-  background: #14141f;
+  background: #2e4566;
   padding: 12px 16px;
   border-radius: 12px;
   display: flex;
@@ -68,15 +68,15 @@ body {
   padding: 6px 12px;
   border-radius: 8px;
   border: none;
-  background: #ff4b6e;
-  color: white;
+  background: #c3c3c3;
+  color: black;
   cursor: pointer;
   font-size: 0.85rem;
   transition: transform 0.08s ease, box-shadow 0.08s ease, background 0.2s ease;
 }
 
 .profile-panel button:hover {
-  background: #ff6b86;
+  background: #c3c3c3;
   transform: translateY(-1px);
   box-shadow: 0 4px 10px rgba(0, 0, 0, 0.4);
 }
@@ -89,7 +89,7 @@ body {
 }
 
 .score-card {
-  background: #14141f;
+  background:#2e4566;
   padding: 10px 14px;
   border-radius: 12px;
   min-width: 90px;
@@ -113,10 +113,15 @@ body {
   align-items: center;
   gap: 16px;
   padding: 18px;
-  background: #101017;
+  background: #2e4566;
   border-radius: 16px;
   margin-bottom: 20px;
   box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+}
+
+/* keep layout, just allow confetti positioning */
+.fighter {
+  position: relative;
 }
 
 .fighter h2 {
@@ -162,12 +167,12 @@ body {
   font-size: 1.6rem;
   font-weight: bold;
   text-align: center;
-  color: #ff4b6e;
+  color: #c3c3c3;
 }
 
 .controls {
   margin-top: 16px;
-  background: #101017;
+  background: #2e4566;
   border-radius: 16px;
   padding: 16px;
 }
@@ -239,6 +244,7 @@ body {
   max-height: 160px;
   overflow-y: auto;
   font-size: 0.85rem;
+  text-align: center;
 }
 
 .history-list li {
@@ -265,5 +271,46 @@ body {
 
   .vs-label {
     order: -1;
+  }
+}
+
+/* --- Small confetti effect on winner side --- */
+.confetti-container {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.confetti-piece {
+  position: absolute;
+  top: -12px;
+  width: 6px;
+  height: 10px;
+  opacity: 0;
+  background: #ff4b6e;
+  animation: confettiFall 0.8s ease-out forwards;
+}
+
+.confetti-piece:nth-child(3n) {
+  background: #ffd166;
+}
+
+.confetti-piece:nth-child(3n + 1) {
+  background: #4cc9f0;
+}
+
+.confetti-piece:nth-child(3n + 2) {
+  background: #9b5de5;
+}
+
+@keyframes confettiFall {
+  0% {
+    transform: translateY(0) rotate(0deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(70px) rotate(260deg);
+    opacity: 0;
   }
 }
